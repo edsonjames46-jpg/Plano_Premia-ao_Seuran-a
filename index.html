@@ -1,0 +1,1684 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ARN - Planos de Premiação</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <style>
+      :root {
+        --text: #1f2937;
+        --muted: #6b7280;
+        --card-bg: #fff;
+        --border: #e5e7eb;
+        --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        --green: #10b981;
+        --red: #ef4444;
+        --blue: #3b82f6;
+        --yellow: #f59e0b;
+      }
+      body.dark-mode {
+        --text: #f3f4f6;
+        --muted: #9ca3af;
+        --card-bg: #1f2937;
+        --border: #374151;
+      }
+
+      body {
+        background:
+          linear-gradient(
+            135deg,
+            rgba(59, 130, 246, 0.7),
+            rgba(16, 185, 129, 0.7)
+          ),
+          url("ARNFundo.jpg") center/cover no-repeat;
+        background-attachment: scroll;
+        color: var(--text);
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        min-height: 100vh;
+      }
+      @media (min-width: 992px) {
+        body {
+          background-attachment: fixed;
+        }
+      }
+
+      .navbar {
+        background: linear-gradient(135deg, var(--blue) 0%, #1e40af 100%);
+        box-shadow: var(--shadow);
+      }
+      .card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+      }
+      .card-header {
+        background: linear-gradient(135deg, var(--blue) 0%, #1e40af 100%);
+        color: #fff;
+        border-radius: 12px 12px 0 0;
+        font-weight: 600;
+        padding: 1rem;
+      }
+      .card-section-header {
+        background-color: var(--border);
+        color: var(--text);
+        padding: 10px 12px;
+        border-radius: 8px;
+        margin-bottom: 12px;
+        font-weight: 600;
+      }
+      .form-control,
+      .form-select {
+        background: var(--card-bg);
+        color: var(--text);
+        border-color: var(--border);
+      }
+
+      /* iOS: evita zoom automático em inputs */
+      @media (max-width: 576px) {
+        input,
+        select,
+        textarea,
+        .form-control,
+        .form-select {
+          font-size: 16px;
+        }
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .preview-pontos {
+        font-weight: 700;
+        padding: 10px;
+        border-radius: 8px;
+        margin-top: 10px;
+        text-align: center;
+      }
+      .pontos-neg {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .pontos-pos {
+        background: #dcfce7;
+        color: #166534;
+      }
+      .pontos-neu {
+        background: #f3f4f6;
+        color: #374151;
+      }
+
+      /* abas no mobile: não esmagar, permitir scroll */
+      .nav-pills .nav-link {
+        white-space: nowrap;
+      }
+
+      /* ADMIN choice (only after admin login) */
+      .choice-card {
+        cursor: pointer;
+        transition:
+          transform 0.15s ease,
+          box-shadow 0.15s ease;
+      }
+      .choice-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 22px rgba(0, 0, 0, 0.14);
+      }
+
+      /* ENCARREGADO extras */
+      .toast-container {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+      }
+      @media (max-width: 576px) {
+        .toast-container {
+          top: auto;
+          right: 12px;
+          left: 12px;
+          bottom: 12px;
+        }
+      }
+
+      .toast-notification {
+        background: var(--card-bg);
+        color: var(--text);
+        padding: 15px 20px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        box-shadow: var(--shadow);
+        border-left: 4px solid var(--blue);
+        animation: slideIn 0.3s ease-out;
+      }
+      .toast-notification.success {
+        border-left-color: var(--green);
+      }
+      .toast-notification.error {
+        border-left-color: var(--red);
+      }
+      .toast-notification.warning {
+        border-left-color: var(--yellow);
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateX(400px);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+
+      .spinner-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9998;
+      }
+
+      .modal-content {
+        background: var(--card-bg);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+      .modal-header {
+        background: linear-gradient(135deg, var(--blue) 0%, #1e40af 100%);
+        color: #fff;
+        border-bottom: 1px solid var(--border);
+      }
+      .modal-footer {
+        border-top: 1px solid var(--border);
+      }
+
+      .badge-custom {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+      .badge-positiva {
+        background: #dcfce7;
+        color: #166534;
+      }
+      .badge-negativa {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .badge-neutra {
+        background: #f3f4f6;
+        color: #374151;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- NAVBAR GLOBAL -->
+    <nav class="navbar navbar-dark sticky-top">
+      <div class="container-fluid px-3">
+        <span class="navbar-brand d-flex align-items-center">
+          <img
+            src="ARN.png"
+            alt="Premiação"
+            class="me-2"
+            style="height: 24px"
+          />
+          ARN - Planos de Premiação
+        </span>
+        <div class="d-flex gap-2 align-items-center">
+          <button id="btnHome" class="btn btn-light btn-sm hidden">
+            <i class="fas fa-home me-1"></i> Início
+          </button>
+          <button id="btnSairGlobal" class="btn btn-light btn-sm hidden">
+            <i class="fas fa-sign-out-alt me-1"></i> Sair
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- HOME (PIN primeiro) -->
+    <div id="pageHome" class="container-fluid py-4 px-3">
+      <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+          <!-- LOGIN PIN -->
+          <div class="card">
+            <div class="card-header">🔐 Acesso (PIN)</div>
+            <div class="card-body">
+              <form id="global_formPin" class="row g-2">
+                <div class="col-8">
+                  <input
+                    id="global_pinInput"
+                    class="form-control"
+                    inputmode="numeric"
+                    maxlength="8"
+                    placeholder="Digite seu PIN"
+                    required
+                  />
+                </div>
+                <div class="col-4">
+                  <button class="btn btn-primary w-100" type="submit">
+                    Entrar
+                  </button>
+                </div>
+              </form>
+              <div id="global_msgPin" class="mt-2"></div>
+
+              <div
+                id="homeUserInfo"
+                class="alert alert-info small mt-3 mb-0 hidden"
+              ></div>
+            </div>
+          </div>
+
+          <!-- ESCOLHA (SÓ PARA ADMIN) -->
+          <div id="adminChoiceBox" class="card mt-3 hidden">
+            <div class="card-header">🧭 Escolha o plano (Admin)</div>
+            <div class="card-body">
+              <div class="row g-3">
+                <div class="col-12">
+                  <div id="btnGoVigia" class="card choice-card">
+                    <div
+                      class="card-body d-flex align-items-center justify-content-between"
+                    >
+                      <div>
+                        <div class="fw-bold">Plano Vigia</div>
+                        <div class="text-muted small">
+                          Registro Operacional dos Vigias
+                        </div>
+                      </div>
+                      <i class="fas fa-user-shield fa-lg"></i>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div id="btnGoEncarregado" class="card choice-card">
+                    <div
+                      class="card-body d-flex align-items-center justify-content-between"
+                    >
+                      <div>
+                        <div class="fw-bold">Plano Encarregado</div>
+                        <div class="text-muted small">
+                          Registro Operacional do Encarregado
+                        </div>
+                      </div>
+                      <i class="fas fa-shield-alt fa-lg"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="alert alert-secondary mt-3 mb-0 small">
+                Você está logado como <strong>Admin</strong>. Selecione qual
+                plano abrir.
+              </div>
+            </div>
+          </div>
+
+          <div class="alert alert-warning mt-3 mb-0 small">
+            ⚠️ Nesta fase, a autorização vem do campo <strong>role</strong> do
+            usuário em <strong>usuarios</strong>.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE VIGIA -->
+    <div id="pageVigia" class="container-fluid py-4 px-3 hidden">
+      <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+          <div id="vig_cardApp" class="card">
+            <div class="card-header">📝 Registro de Avaliação (Vigia)</div>
+            <div class="card-body">
+              <ul
+                class="nav nav-pills flex-nowrap overflow-auto mb-4"
+                role="tablist"
+                style="gap: 8px"
+              >
+                <li class="nav-item">
+                  <button
+                    class="nav-link active"
+                    id="vig_tab1"
+                    data-bs-toggle="pill"
+                    data-bs-target="#vig_pane1"
+                    type="button"
+                  >
+                    1. Avaliador
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button
+                    class="nav-link"
+                    id="vig_tab2"
+                    data-bs-toggle="pill"
+                    data-bs-target="#vig_pane2"
+                    type="button"
+                  >
+                    2. Operacional
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button
+                    class="nav-link"
+                    id="vig_tab3"
+                    data-bs-toggle="pill"
+                    data-bs-target="#vig_pane3"
+                    type="button"
+                  >
+                    3. Ocorrência
+                  </button>
+                </li>
+              </ul>
+
+              <div class="tab-content">
+                <div class="tab-pane fade show active" id="vig_pane1">
+                  <div class="card-section-header">👤 Encarregado (PIN)</div>
+
+                  <div class="mb-3">
+                    <label class="form-label">Nome do Encarregado</label>
+                    <input
+                      id="vig_nomeAvaliador"
+                      class="form-control"
+                      readonly
+                    />
+                  </div>
+
+                  <div class="mb-3">
+                    <label class="form-label">Função</label>
+                    <input
+                      id="vig_funcaoAvaliador"
+                      class="form-control"
+                      readonly
+                    />
+                  </div>
+
+                  <div class="mb-3">
+                    <label class="form-label">Data de Lançamento</label>
+                    <input
+                      id="vig_dataLancamento"
+                      type="date"
+                      class="form-control"
+                      required
+                    />
+                  </div>
+
+                  <button id="vig_btnGo2" class="btn btn-primary w-100">
+                    Próximo: Operacional
+                  </button>
+                </div>
+
+                <div class="tab-pane fade" id="vig_pane2">
+                  <div class="card-section-header">
+                    ⚙️ Detalhes Operacionais
+                  </div>
+
+                  <div class="mb-3">
+                    <label class="form-label">Plantão (do dia)</label>
+                    <select id="vig_plantao" class="form-select" required>
+                      <option value="">Selecione...</option>
+                      <option value="alfa">Alfa</option>
+                      <option value="bravo">Bravo</option>
+                      <option value="charlie">Charlie</option>
+                      <option value="delta">Delta</option>
+                    </select>
+                  </div>
+
+                  <div class="row g-2 mb-3">
+                    <div class="col-12 col-sm-6">
+                      <label class="form-label">Colaborador avaliado</label>
+                      <select
+                        id="colaboradores"
+                        class="form-select"
+                        required
+                        disabled
+                      >
+                        <option value="">Selecione o plantão...</option>
+                      </select>
+                    </div>
+
+                    <div class="col-12 col-sm-6">
+                      <label class="form-label">Setor empenhado</label>
+                      <select id="vig_setor" class="form-select" required>
+                        <option value="">Selecione...</option>
+                        <option value="Portaria">Portaria</option>
+                        <option value="CFTV">CFTV</option>
+                        <option value="Portaria de Serviço">
+                          Portaria de Serviço
+                        </option>
+                        <option value="Correspondência">Correspondência</option>
+                        <option value="Moto Ronda">Moto Ronda</option>
+                        <option value="Área de Lazer">Área de Lazer</option>
+                        <option value="Outros">Outros (descrever)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div id="vig_setorOutroBox" class="mb-3 hidden">
+                    <label class="form-label">Qual setor?</label>
+                    <input
+                      id="vig_setorOutro"
+                      class="form-control"
+                      placeholder="Digite o setor (ex: Ronda Perimetral, Apoio, etc.)"
+                    />
+                  </div>
+
+                  <div class="alert alert-info py-2 small mb-3">
+                    ℹ️ Encarregado registrado automaticamente:
+                    <strong id="vig_encarregadoAuto"></strong>
+                  </div>
+
+                  <button id="vig_btnGo3" class="btn btn-primary w-100">
+                    Próximo: Ocorrência
+                  </button>
+                </div>
+
+                <div class="tab-pane fade" id="vig_pane3">
+                  <div class="card-section-header">
+                    📌 Avaliação de Ocorrências
+                  </div>
+
+                  <div class="mb-3">
+                    <label class="form-label d-block">Tipo de Observação</label>
+                    <div class="btn-group w-100" role="group">
+                      <input
+                        type="radio"
+                        class="btn-check"
+                        name="vig_tipoObs"
+                        id="vig_obsPos"
+                        value="Positiva"
+                        required
+                      />
+                      <label class="btn btn-outline-success" for="vig_obsPos"
+                        >✅ Positiva</label
+                      >
+
+                      <input
+                        type="radio"
+                        class="btn-check"
+                        name="vig_tipoObs"
+                        id="vig_obsNeg"
+                        value="Negativa"
+                      />
+                      <label class="btn btn-outline-danger" for="vig_obsNeg"
+                        >❌ Negativa</label
+                      >
+
+                      <input
+                        type="radio"
+                        class="btn-check"
+                        name="vig_tipoObs"
+                        id="vig_obsNeu"
+                        value="Neutra"
+                      />
+                      <label class="btn btn-outline-secondary" for="vig_obsNeu"
+                        >⚪ Neutra</label
+                      >
+                    </div>
+                  </div>
+
+                  <div class="mb-3">
+                    <label class="form-label">Critério (Vigia)</label>
+                    <select
+                      id="vig_criterio"
+                      class="form-select"
+                      required
+                      disabled
+                    >
+                      <option value="">Carregando critérios...</option>
+                    </select>
+                  </div>
+
+                  <div
+                    id="vig_displayPontos"
+                    class="preview-pontos hidden"
+                  ></div>
+                  <input id="vig_pontos" type="hidden" value="0" />
+
+                  <div class="mb-3">
+                    <label class="form-label">Descrição</label>
+                    <textarea
+                      id="vig_descricao"
+                      class="form-control"
+                      rows="3"
+                      required
+                    ></textarea>
+                  </div>
+
+                  <div id="vig_msgSalvar" class="mb-3"></div>
+                  <button
+                    id="vig_btnSalvar"
+                    class="btn btn-success btn-lg w-100"
+                  >
+                    Finalizar e salvar
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-start mt-3">
+            <button id="vig_btnVoltar" class="btn btn-light">
+              <i class="fas fa-arrow-left me-1"></i> Voltar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE ENCARREGADO -->
+    <div id="pageEncarregado" class="container-fluid py-4 px-3 hidden">
+      <div class="toast-container" id="enc_toastContainer"></div>
+
+      <div id="enc_spinnerOverlay" class="spinner-overlay hidden">
+        <div class="spinner-border text-light" role="status">
+          <span class="visually-hidden">Carregando...</span>
+        </div>
+      </div>
+
+      <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+          <div id="enc_cardApp" class="card">
+            <div class="card-header">
+              <i class="fas fa-chart-bar me-2"></i> Plano de Premiação
+              (Encarregado)
+            </div>
+            <div class="card-body">
+              <ul
+                class="nav nav-pills flex-nowrap overflow-auto mb-4"
+                role="tablist"
+                style="gap: 8px"
+              >
+                <li class="nav-item">
+                  <button
+                    class="nav-link active"
+                    id="enc_tab1"
+                    data-bs-toggle="pill"
+                    data-bs-target="#enc_pane1"
+                    type="button"
+                  >
+                    <i class="fas fa-user me-1"></i> Avaliador
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button
+                    class="nav-link"
+                    id="enc_tab2"
+                    data-bs-toggle="pill"
+                    data-bs-target="#enc_pane2"
+                    type="button"
+                  >
+                    <i class="fas fa-cogs me-1"></i> Operacional
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button
+                    class="nav-link"
+                    id="enc_tab3"
+                    data-bs-toggle="pill"
+                    data-bs-target="#enc_pane3"
+                    type="button"
+                  >
+                    <i class="fas fa-exclamation-circle me-1"></i> Ocorrência
+                  </button>
+                </li>
+              </ul>
+
+              <div class="tab-content">
+                <div class="tab-pane fade show active" id="enc_pane1">
+                  <div class="card-section-header">
+                    <i class="fas fa-user-tie me-2"></i> Avaliador (PIN)
+                  </div>
+
+                  <div class="mb-3">
+                    <label class="form-label">Nome do Encarregado</label>
+                    <input
+                      id="enc_nomeAvaliador"
+                      class="form-control"
+                      readonly
+                    />
+                  </div>
+
+                  <div class="mb-3">
+                    <label class="form-label">Função</label>
+                    <input
+                      id="enc_funcaoAvaliador"
+                      class="form-control"
+                      readonly
+                    />
+                  </div>
+
+                  <div class="mb-3">
+                    <label class="form-label">Data de Lançamento</label>
+                    <div class="input-group">
+                      <input
+                        id="enc_dataLancamento"
+                        type="date"
+                        class="form-control"
+                        required
+                      />
+                      <span class="input-group-text">📅</span>
+                    </div>
+                  </div>
+
+                  <button id="enc_btnGo2" class="btn btn-primary w-100">
+                    <i class="fas fa-arrow-right me-2"></i> Próximo: Operacional
+                  </button>
+                </div>
+
+                <div class="tab-pane fade" id="enc_pane2">
+                  <div class="card-section-header">
+                    <i class="fas fa-cogs me-2"></i> Detalhes Operacionais
+                  </div>
+
+                  <div class="mb-3">
+                    <label class="form-label">Encarregado avaliado</label>
+                    <select
+                      id="enc_encarregadoAvaliado"
+                      class="form-select"
+                      required
+                      disabled
+                    >
+                      <option value="">Carregando encarregados...</option>
+                    </select>
+                  </div>
+
+                  <div class="alert alert-info py-2 small mb-3">
+                    <i class="fas fa-info-circle me-2"></i> Avaliador registrado
+                    automaticamente:
+                    <strong id="enc_encarregadoAuto"></strong>
+                  </div>
+
+                  <button id="enc_btnGo3" class="btn btn-primary w-100">
+                    <i class="fas fa-arrow-right me-2"></i> Próximo: Ocorrência
+                  </button>
+                </div>
+
+                <div class="tab-pane fade" id="enc_pane3">
+                  <div class="card-section-header">
+                    <i class="fas fa-exclamation-circle me-2"></i> Avaliação de
+                    Ocorrências
+                  </div>
+
+                  <div class="mb-3">
+                    <label class="form-label d-block">Tipo de Observação</label>
+                    <div class="btn-group w-100" role="group">
+                      <input
+                        type="radio"
+                        class="btn-check"
+                        name="enc_tipoObs"
+                        id="enc_obsPos"
+                        value="Positiva"
+                        required
+                      />
+                      <label class="btn btn-outline-success" for="enc_obsPos">
+                        <i class="fas fa-check-circle me-1"></i> Positiva
+                      </label>
+
+                      <input
+                        type="radio"
+                        class="btn-check"
+                        name="enc_tipoObs"
+                        id="enc_obsNeg"
+                        value="Negativa"
+                      />
+                      <label class="btn btn-outline-danger" for="enc_obsNeg">
+                        <i class="fas fa-times-circle me-1"></i> Negativa
+                      </label>
+
+                      <input
+                        type="radio"
+                        class="btn-check"
+                        name="enc_tipoObs"
+                        id="enc_obsNeu"
+                        value="Neutra"
+                      />
+                      <label class="btn btn-outline-secondary" for="enc_obsNeu">
+                        <i class="fas fa-circle me-1"></i> Neutra
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="mb-3">
+                    <label class="form-label">Critério (Encarregado)</label>
+                    <select
+                      id="enc_criterio"
+                      class="form-select"
+                      required
+                      disabled
+                    >
+                      <option value="">Carregando critérios...</option>
+                    </select>
+                  </div>
+
+                  <div
+                    id="enc_displayPontos"
+                    class="preview-pontos hidden"
+                  ></div>
+                  <input id="enc_pontos" type="hidden" value="0" />
+
+                  <div class="mb-3">
+                    <label class="form-label">Descrição</label>
+                    <textarea
+                      id="enc_descricao"
+                      class="form-control"
+                      rows="3"
+                      placeholder="Descreva a ocorrência em detalhes"
+                      required
+                    ></textarea>
+                  </div>
+
+                  <div id="enc_msgSalvar" class="mb-3"></div>
+                  <button
+                    id="enc_btnSalvar"
+                    class="btn btn-success btn-lg w-100"
+                  >
+                    <i class="fas fa-save me-2"></i> Finalizar e salvar
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-start mt-3">
+            <button id="enc_btnVoltar" class="btn btn-light">
+              <i class="fas fa-arrow-left me-1"></i> Voltar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="modal fade"
+        id="enc_modalConfirmacao"
+        tabindex="-1"
+        aria-labelledby="enc_modalLabel"
+        aria-hidden="true"
+      >
+        <div class="modal-dialog modal-dialog-scrollable">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="enc_modalLabel">
+                <i class="fas fa-check-circle me-2"></i> Confirmar Registro
+              </h5>
+              <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="Close"
+              ></button>
+            </div>
+            <div class="modal-body" id="enc_modalBody"></div>
+            <div class="modal-footer">
+              <button
+                type="button"
+                class="btn btn-secondary"
+                data-bs-dismiss="modal"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                class="btn btn-success"
+                id="enc_btnConfirmarSalvar"
+              >
+                <i class="fas fa-save me-1"></i> Confirmar e Salvar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bootstrap JS (bundle) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- APP (1 módulo) -->
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+      import {
+        getFirestore,
+        collection,
+        addDoc,
+        getDocs,
+        query,
+        where,
+        limit,
+        serverTimestamp,
+      } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyAoJKghX9O3e2mX_QGuVRWkJjag2Lz0kgI",
+        authDomain: "plano-de-premiacao.firebaseapp.com",
+        projectId: "plano-de-premiacao",
+        storageBucket: "plano-de-premiacao.firebasestorage.app",
+        messagingSenderId: "475610442860",
+        appId: "1:475610442860:web:aa7e90cd3a415a16a63c49",
+        measurementId: "G-SY6TFBJM5X",
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+
+      // ===== PÁGINAS =====
+      const pageHome = document.getElementById("pageHome");
+      const pageVigia = document.getElementById("pageVigia");
+      const pageEncarregado = document.getElementById("pageEncarregado");
+      const adminChoiceBox = document.getElementById("adminChoiceBox");
+
+      const btnHome = document.getElementById("btnHome");
+      const btnSairGlobal = document.getElementById("btnSairGlobal");
+      const btnSairGlobalBox = document.getElementById("btnSairGlobal");
+
+      function showPage(name) {
+        pageHome.classList.add("hidden");
+        pageVigia.classList.add("hidden");
+        pageEncarregado.classList.add("hidden");
+
+        if (name === "vigia") pageVigia.classList.remove("hidden");
+        else if (name === "encarregado")
+          pageEncarregado.classList.remove("hidden");
+        else pageHome.classList.remove("hidden");
+
+        if (name === "home") btnHome.classList.add("hidden");
+        else btnHome.classList.remove("hidden");
+      }
+
+      btnHome.addEventListener("click", () => showPage("home"));
+      document
+        .getElementById("vig_btnVoltar")
+        .addEventListener("click", () => showPage("home"));
+      document
+        .getElementById("enc_btnVoltar")
+        .addEventListener("click", () => showPage("home"));
+
+      // ===== SESSÃO =====
+      function setSessao(s) {
+        localStorage.setItem("ARN_SESSAO_GLOBAL", JSON.stringify(s));
+      }
+      function getSessao() {
+        const raw = localStorage.getItem("ARN_SESSAO_GLOBAL");
+        return raw ? JSON.parse(raw) : null;
+      }
+      function clearSessao() {
+        localStorage.removeItem("ARN_SESSAO_GLOBAL");
+      }
+
+      btnSairGlobalBox.addEventListener("click", () => {
+        clearSessao();
+        location.reload();
+      });
+
+      // ===== HELPERS =====
+      function onlyDigits(str) {
+        return String(str || "").replace(/\D/g, "");
+      }
+      async function sha256Hex(input) {
+        const enc = new TextEncoder().encode(input);
+        const hashBuffer = await crypto.subtle.digest("SHA-256", enc);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+      }
+
+      function roleLabel(role) {
+        if (role === "admin") return "Admin";
+        if (role === "vigia") return "Vigia";
+        if (role === "encarregado") return "Encarregado";
+        return "Sem perfil";
+      }
+
+      function applyUserInfoBox(sessao) {
+        const box = document.getElementById("homeUserInfo");
+        if (!sessao?.userId) {
+          box.classList.add("hidden");
+          return;
+        }
+        box.classList.remove("hidden");
+        box.innerHTML = `✅ Logado como <strong>${sessao.nome || "Usuário"}</strong> — Perfil: <strong>${roleLabel(sessao.role)}</strong>`;
+      }
+
+      // ===== LOGIN POR PIN (HOME) =====
+      async function buscarUsuarioPorPin(pinDigits) {
+        const pinHash = await sha256Hex(pinDigits);
+        const q = query(
+          collection(db, "usuarios"),
+          where("pinHash", "==", pinHash),
+          where("ativo", "==", true),
+          limit(1),
+        );
+        const snap = await getDocs(q);
+        if (snap.empty) return null;
+        const d = snap.docs[0];
+        return { id: d.id, ...d.data() };
+      }
+
+      const global_formPin = document.getElementById("global_formPin");
+      const global_pinInput = document.getElementById("global_pinInput");
+      const global_msgPin = document.getElementById("global_msgPin");
+
+      global_formPin.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        global_msgPin.innerHTML = "";
+        adminChoiceBox.classList.add("hidden");
+
+        const pinDigits = onlyDigits(global_pinInput.value);
+        if (pinDigits.length < 4 || pinDigits.length > 8) {
+          global_msgPin.innerHTML =
+            '<div class="alert alert-warning mb-0">PIN inválido. Use 4 a 8 dígitos numéricos.</div>';
+          return;
+        }
+
+        try {
+          const user = await buscarUsuarioPorPin(pinDigits);
+          if (!user) {
+            global_msgPin.innerHTML =
+              '<div class="alert alert-danger mb-0">PIN inválido ou usuário inativo.</div>';
+            return;
+          }
+
+          const role = String(user.role || "")
+            .trim()
+            .toLowerCase();
+          const sessao = {
+            userId: user.id,
+            nome: user.nome || "",
+            funcao: user.funcao || "",
+            role,
+          };
+
+          setSessao(sessao);
+          applyUserInfoBox(sessao);
+
+          btnSairGlobal.classList.remove("hidden");
+
+          if (role === "vigia") {
+            await initVigia(sessao);
+            showPage("vigia");
+            return;
+          }
+          if (role === "encarregado") {
+            await initEncarregado(sessao);
+            showPage("encarregado");
+            return;
+          }
+
+          if (role === "admin") {
+            global_msgPin.innerHTML =
+              '<div class="alert alert-success mb-0">Admin autenticado. Selecione o plano abaixo.</div>';
+            adminChoiceBox.classList.remove("hidden");
+            return;
+          }
+
+          global_msgPin.innerHTML =
+            '<div class="alert alert-danger mb-0">Usuário sem perfil (role) configurado.</div>';
+        } catch (err) {
+          global_msgPin.innerHTML = `<div class="alert alert-danger mb-0">Erro ao validar PIN: ${err.message}</div>`;
+        }
+      });
+
+      // ===== ADMIN: escolha manual (só aparece para admin) =====
+      document
+        .getElementById("btnGoVigia")
+        .addEventListener("click", async () => {
+          const s = getSessao();
+          if (!s?.userId || s.role !== "admin") return;
+          await initVigia(s);
+          showPage("vigia");
+        });
+
+      document
+        .getElementById("btnGoEncarregado")
+        .addEventListener("click", async () => {
+          const s = getSessao();
+          if (!s?.userId || s.role !== "admin") return;
+          await initEncarregado(s);
+          showPage("encarregado");
+        });
+
+      // ===== Tabs =====
+      document
+        .getElementById("vig_btnGo2")
+        .addEventListener("click", () =>
+          new bootstrap.Tab(document.querySelector("#vig_tab2")).show(),
+        );
+      document
+        .getElementById("vig_btnGo3")
+        .addEventListener("click", () =>
+          new bootstrap.Tab(document.querySelector("#vig_tab3")).show(),
+        );
+      document
+        .getElementById("enc_btnGo2")
+        .addEventListener("click", () =>
+          new bootstrap.Tab(document.querySelector("#enc_tab2")).show(),
+        );
+      document
+        .getElementById("enc_btnGo3")
+        .addEventListener("click", () =>
+          new bootstrap.Tab(document.querySelector("#enc_tab3")).show(),
+        );
+
+      // ===== INIT VIGIA =====
+      function normalizeTipoCriterioV(t) {
+        const v = String(t || "")
+          .trim()
+          .toLowerCase();
+        if (v === "negativo") return "negativo";
+        if (v === "neutro") return "neutro";
+        if (v === "positivo") return "positivo";
+        return "neutro";
+      }
+      function labelGrupoV(tipo) {
+        if (tipo === "negativo") return "❌ Critérios Negativos";
+        if (tipo === "positivo") return "✅ Critérios Positivos";
+        return "⚪ Critérios Neutros";
+      }
+
+      async function carregarCriteriosVigia() {
+        const criterio = document.getElementById("vig_criterio");
+        criterio.disabled = true;
+        criterio.innerHTML =
+          '<option value="">Carregando critérios...</option>';
+
+        try {
+          // ✅ PADRONIZADO: criterios (vigia)
+          const snap = await getDocs(collection(db, "criterios"));
+
+          if (snap.empty) {
+            criterio.innerHTML =
+              '<option value="">Nenhum critério cadastrado</option>';
+            return;
+          }
+
+          const lista = [];
+          snap.forEach((d) => {
+            const cr = d.data() || {};
+            const nome = String(cr.nome || "").trim();
+            const tipo = normalizeTipoCriterioV(cr.tipo);
+            const pontos = Number(cr.pontos ?? 0);
+            const ativo = cr.ativo !== false;
+            if (!ativo) return;
+            if (!nome) return;
+            lista.push({ nome, tipo, pontos });
+          });
+
+          const orderTipo = { negativo: 0, neutro: 1, positivo: 2 };
+          lista.sort((a, b) => {
+            const ta = orderTipo[a.tipo] ?? 9;
+            const tb = orderTipo[b.tipo] ?? 9;
+            if (ta !== tb) return ta - tb;
+            return a.nome.localeCompare(b.nome, "pt-BR");
+          });
+
+          const grupos = {
+            negativo: document.createElement("optgroup"),
+            neutro: document.createElement("optgroup"),
+            positivo: document.createElement("optgroup"),
+          };
+          grupos.negativo.label = labelGrupoV("negativo");
+          grupos.neutro.label = labelGrupoV("neutro");
+          grupos.positivo.label = labelGrupoV("positivo");
+
+          for (const item of lista) {
+            const opt = document.createElement("option");
+            opt.value = item.nome;
+            opt.setAttribute("data-pts", String(item.pontos));
+            const ptsTxt =
+              item.pontos > 0
+                ? `(+${item.pontos} pts)`
+                : `(${item.pontos} pts)`;
+            opt.textContent = `${item.nome} ${ptsTxt}`;
+            grupos[item.tipo].appendChild(opt);
+          }
+
+          criterio.innerHTML = '<option value="">Selecione...</option>';
+          criterio.appendChild(grupos.negativo);
+          criterio.appendChild(grupos.neutro);
+          criterio.appendChild(grupos.positivo);
+
+          criterio.disabled = false;
+        } catch (err) {
+          console.error("Erro ao carregar criterios (vigia):", err);
+          criterio.innerHTML = `<option value="">Erro ao carregar: ${err.message}</option>`;
+        }
+      }
+
+      async function initVigia(sessao) {
+        document.getElementById("vig_nomeAvaliador").value = sessao.nome || "";
+        document.getElementById("vig_funcaoAvaliador").value =
+          sessao.funcao || "";
+        document.getElementById("vig_encarregadoAuto").textContent =
+          sessao.nome || "";
+
+        const dt = document.getElementById("vig_dataLancamento");
+        if (!dt.value) dt.value = new Date().toISOString().split("T")[0];
+
+        await carregarCriteriosVigia();
+      }
+
+      // colaboradores por plantão (✅ PADRONIZADO: colaboradores)
+      document
+        .getElementById("vig_plantao")
+        .addEventListener("change", async () => {
+          const plantao = document.getElementById("vig_plantao");
+          const colaborador = document.getElementById("colaboradores");
+
+          const p = String(plantao.value || "")
+            .trim()
+            .toLowerCase();
+          colaborador.disabled = true;
+          colaborador.innerHTML = '<option value="">Carregando...</option>';
+
+          if (!p) {
+            colaborador.innerHTML =
+              '<option value="">Selecione o plantão...</option>';
+            return;
+          }
+
+          try {
+            const q = query(
+              collection(db, "colaboradores"),
+              where("plantao", "==", p),
+              where("ativo", "==", true),
+            );
+
+            const snap = await getDocs(q);
+
+            if (snap.empty) {
+              colaborador.innerHTML =
+                '<option value="">Nenhum colaborador neste plantão</option>';
+              return;
+            }
+
+            colaborador.innerHTML = '<option value="">Selecione...</option>';
+            snap.forEach((docSnap) => {
+              const c = docSnap.data() || {};
+              const opt = document.createElement("option");
+              opt.value = c.nome;
+              opt.textContent = c.nome;
+              colaborador.appendChild(opt);
+            });
+
+            colaborador.disabled = false;
+          } catch (err) {
+            console.error("Erro ao carregar colaboradores:", err);
+            colaborador.innerHTML = `<option value="">Erro: ${err.message}</option>`;
+          }
+        });
+
+      // setor outros
+      document.getElementById("vig_setor").addEventListener("change", () => {
+        const setor = document.getElementById("vig_setor");
+        const box = document.getElementById("vig_setorOutroBox");
+        const input = document.getElementById("vig_setorOutro");
+
+        if (setor.value === "Outros") {
+          box.classList.remove("hidden");
+          input.setAttribute("required", "true");
+        } else {
+          box.classList.add("hidden");
+          input.removeAttribute("required");
+          input.value = "";
+        }
+      });
+
+      // pontos vigia
+      document.getElementById("vig_criterio").addEventListener("change", () => {
+        const criterio = document.getElementById("vig_criterio");
+        const display = document.getElementById("vig_displayPontos");
+        const hidden = document.getElementById("vig_pontos");
+
+        const opt = criterio.selectedOptions[0];
+        const pts = parseInt(opt?.getAttribute("data-pts") || "0", 10);
+
+        hidden.value = String(pts);
+        display.classList.remove(
+          "hidden",
+          "pontos-neg",
+          "pontos-pos",
+          "pontos-neu",
+        );
+
+        if (pts < 0) {
+          display.textContent = `❌ Impacto: ${pts} pontos`;
+          display.classList.add("pontos-neg");
+        } else if (pts === 0) {
+          display.textContent = "⚪ Impacto neutro: 0 pontos";
+          display.classList.add("pontos-neu");
+        } else {
+          display.textContent = `✅ Impacto: +${pts} pontos`;
+          display.classList.add("pontos-pos");
+        }
+      });
+
+      // salvar vigia (✅ PADRONIZADO: avaliacoes + plano)
+      document
+        .getElementById("vig_btnSalvar")
+        .addEventListener("click", async () => {
+          const s = getSessao();
+          const msgSalvar = document.getElementById("vig_msgSalvar");
+          msgSalvar.innerHTML = "";
+
+          if (!s?.userId) {
+            msgSalvar.innerHTML =
+              '<div class="alert alert-danger">Sessão expirada. Entre novamente com seu PIN.</div>';
+            return;
+          }
+
+          const tipo =
+            document.querySelector('input[name="vig_tipoObs"]:checked')
+              ?.value || "";
+          const dataLancamento =
+            document.getElementById("vig_dataLancamento").value;
+          const descricao = document
+            .getElementById("vig_descricao")
+            .value.trim();
+
+          const plantao = document.getElementById("vig_plantao").value;
+          const colaborador = document.getElementById("colaboradores").value;
+
+          const setorSelecionado = document.getElementById("vig_setor").value;
+          const setorOutro = document
+            .getElementById("vig_setorOutro")
+            .value.trim();
+          const setorFinal =
+            setorSelecionado === "Outros"
+              ? setorOutro || "Outros"
+              : setorSelecionado;
+
+          const criterio = document.getElementById("vig_criterio").value;
+          const pontos = parseInt(
+            document.getElementById("vig_pontos").value || "0",
+            10,
+          );
+
+          if (
+            !dataLancamento ||
+            !plantao ||
+            !colaborador ||
+            !setorSelecionado ||
+            !tipo ||
+            !criterio ||
+            !descricao
+          ) {
+            msgSalvar.innerHTML =
+              '<div class="alert alert-warning">Preencha todos os campos obrigatórios.</div>';
+            return;
+          }
+
+          if (setorSelecionado === "Outros" && !setorOutro) {
+            msgSalvar.innerHTML =
+              '<div class="alert alert-warning">Descreva o setor em "Outros".</div>';
+            return;
+          }
+
+          const payload = {
+            createdAt: serverTimestamp(),
+
+            // padronizado
+            plano: "vigia",
+            avaliadorId: s.userId,
+            avaliadorNome: s.nome,
+            avaliadorFuncao: s.funcao || "",
+            dataLancamento,
+            avaliado: colaborador,
+
+            // detalhes vigia
+            plantao,
+            colaborador, // mantém compatibilidade
+            setorEmpenhado: setorFinal,
+            setorEmpenhadoOrigem: setorSelecionado,
+            setorEmpenhadoDetalhe:
+              setorSelecionado === "Outros" ? setorOutro : "",
+            tipoObservacao: tipo,
+            criterio,
+            pontos,
+            descricao,
+          };
+
+          try {
+            await addDoc(collection(db, "avaliacoes"), payload);
+            msgSalvar.innerHTML =
+              '<div class="alert alert-success">Registro salvo com sucesso.</div>';
+            setTimeout(() => location.reload(), 1200);
+          } catch (err) {
+            msgSalvar.innerHTML = `<div class="alert alert-danger">Erro ao salvar: ${err.message}</div>`;
+          }
+        });
+
+      // ===== INIT ENCARREGADO =====
+      function normalizeTipoCriterioE(t) {
+        const v = String(t || "")
+          .trim()
+          .toLowerCase();
+        if (v === "negativa") return "negativa";
+        if (v === "neutra") return "neutra";
+        if (v === "positiva") return "positiva";
+        return "neutra";
+      }
+
+      async function carregarCriteriosEncarregado() {
+        const criterio = document.getElementById("enc_criterio");
+        criterio.disabled = true;
+        criterio.innerHTML =
+          '<option value="">Carregando critérios...</option>';
+
+        try {
+          const snap = await getDocs(collection(db, "criterios_encarregado"));
+          if (snap.empty) {
+            criterio.innerHTML =
+              '<option value="">Nenhum critério cadastrado</option>';
+            return;
+          }
+
+          const lista = [];
+          snap.forEach((d) => {
+            const cr = d.data() || {};
+            const nome = String(cr.nome || "").trim();
+            const tipo = normalizeTipoCriterioE(cr.tipo);
+            const pontos = Number(cr.pontos ?? 0);
+            const ativo = cr.ativo !== false;
+            if (!ativo) return;
+            if (!nome) return;
+            lista.push({ nome, tipo, pontos });
+          });
+
+          const orderTipo = { negativa: 0, neutra: 1, positiva: 2 };
+          lista.sort((a, b) => {
+            const ta = orderTipo[a.tipo] ?? 9;
+            const tb = orderTipo[b.tipo] ?? 9;
+            if (ta !== tb) return ta - tb;
+            return a.nome.localeCompare(b.nome, "pt-BR");
+          });
+
+          const grupos = {
+            negativa: document.createElement("optgroup"),
+            neutra: document.createElement("optgroup"),
+            positiva: document.createElement("optgroup"),
+          };
+          grupos.negativa.label = "❌ Critérios Negativos";
+          grupos.neutra.label = "⚪ Critérios Neutros";
+          grupos.positiva.label = "✅ Critérios Positivos";
+
+          for (const item of lista) {
+            const opt = document.createElement("option");
+            opt.value = item.nome;
+            opt.setAttribute("data-pts", String(item.pontos));
+            const ptsTxt =
+              item.pontos > 0
+                ? `(+${item.pontos} pts)`
+                : `(${item.pontos} pts)`;
+            opt.textContent = `${item.nome} ${ptsTxt}`;
+            grupos[item.tipo].appendChild(opt);
+          }
+
+          criterio.innerHTML = '<option value="">Selecione...</option>';
+          criterio.appendChild(grupos.negativa);
+          criterio.appendChild(grupos.neutra);
+          criterio.appendChild(grupos.positiva);
+
+          criterio.disabled = false;
+        } catch (err) {
+          console.error("Erro ao carregar criterios_encarregado:", err);
+          criterio.innerHTML = `<option value="">Erro ao carregar: ${err.message}</option>`;
+        }
+      }
+
+      async function carregarListaEncarregados() {
+        const sel = document.getElementById("enc_encarregadoAvaliado");
+        sel.disabled = true;
+        sel.innerHTML = '<option value="">Carregando encarregados...</option>';
+
+        try {
+          const q = query(
+            collection(db, "encarregados"),
+            where("ativo", "==", true),
+          );
+          const snap = await getDocs(q);
+
+          if (snap.empty) {
+            sel.innerHTML =
+              '<option value="">Nenhum encarregado cadastrado</option>';
+            return;
+          }
+
+          const lista = [];
+          snap.forEach((d) => {
+            const it = d.data() || {};
+            const nome = String(it.nome || "").trim();
+            const ordem = Number(it.ordem ?? 9999);
+            if (!nome) return;
+            lista.push({ nome, ordem });
+          });
+
+          lista.sort(
+            (a, b) =>
+              a.ordem - b.ordem || a.nome.localeCompare(b.nome, "pt-BR"),
+          );
+
+          sel.innerHTML = '<option value="">Selecione...</option>';
+          for (const item of lista) {
+            const opt = document.createElement("option");
+            opt.value = item.nome;
+            opt.textContent = item.nome;
+            sel.appendChild(opt);
+          }
+
+          sel.disabled = false;
+        } catch (err) {
+          console.error("Erro ao carregar encarregados:", err);
+          sel.innerHTML = `<option value="">Erro ao carregar: ${err.message}</option>`;
+        }
+      }
+
+      async function initEncarregado(sessao) {
+        document.getElementById("enc_nomeAvaliador").value = sessao.nome || "";
+        document.getElementById("enc_funcaoAvaliador").value =
+          sessao.funcao || "";
+        document.getElementById("enc_encarregadoAuto").textContent =
+          sessao.nome || "";
+
+        const dt = document.getElementById("enc_dataLancamento");
+        if (!dt.value) dt.value = new Date().toISOString().split("T")[0];
+
+        await carregarListaEncarregados();
+        await carregarCriteriosEncarregado();
+      }
+
+      // pontos encarregado
+      document.getElementById("enc_criterio").addEventListener("change", () => {
+        const criterio = document.getElementById("enc_criterio");
+        const display = document.getElementById("enc_displayPontos");
+        const hidden = document.getElementById("enc_pontos");
+
+        const opt = criterio.selectedOptions[0];
+        const pts = parseInt(opt?.getAttribute("data-pts") || "0", 10);
+
+        hidden.value = String(pts);
+        display.classList.remove(
+          "hidden",
+          "pontos-neg",
+          "pontos-pos",
+          "pontos-neu",
+        );
+
+        if (pts < 0) {
+          display.textContent = `❌ Impacto: ${pts} pontos`;
+          display.classList.add("pontos-neg");
+        } else if (pts === 0) {
+          display.textContent = "⚪ Impacto neutro: 0 pontos";
+          display.classList.add("pontos-neu");
+        } else {
+          display.textContent = `✅ Impacto: +${pts} pontos`;
+          display.classList.add("pontos-pos");
+        }
+      });
+
+      function showToastEnc(message, type = "info") {
+        const container = document.getElementById("enc_toastContainer");
+        const toast = document.createElement("div");
+        toast.className = `toast-notification ${type}`;
+        toast.innerHTML = `<i class="fas fa-${
+          type === "success"
+            ? "check-circle"
+            : type === "error"
+              ? "exclamation-circle"
+              : "info-circle"
+        } me-2"></i> ${message}`;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.animation = "slideIn 0.3s ease-out reverse";
+          setTimeout(() => toast.remove(), 300);
+        }, 3000);
+      }
+
+      function showSpinnerEnc() {
+        document
+          .getElementById("enc_spinnerOverlay")
+          .classList.remove("hidden");
+      }
+      function hideSpinnerEnc() {
+        document.getElementById("enc_spinnerOverlay").classList.add("hidden");
+      }
+
+      // abrir modal de confirmação
+      document.getElementById("enc_btnSalvar").addEventListener("click", () => {
+        const s = getSessao();
+        if (!s?.userId) {
+          showToastEnc(
+            "Sessão expirada. Entre novamente com seu PIN.",
+            "error",
+          );
+          return;
+        }
+
+        const tipo =
+          document.querySelector('input[name="enc_tipoObs"]:checked')?.value ||
+          "";
+        const dataLancamento =
+          document.getElementById("enc_dataLancamento").value;
+        const descricao = document.getElementById("enc_descricao").value.trim();
+
+        const avaliado = document.getElementById(
+          "enc_encarregadoAvaliado",
+        ).value;
+        const criterio = document.getElementById("enc_criterio").value;
+        const pontos = parseInt(
+          document.getElementById("enc_pontos").value || "0",
+          10,
+        );
+
+        if (!dataLancamento || !avaliado || !tipo || !criterio || !descricao) {
+          showToastEnc("Preencha todos os campos obrigatórios.", "warning");
+          return;
+        }
+
+        const modalBody = document.getElementById("enc_modalBody");
+        modalBody.innerHTML = `
+          <div class="row g-3">
+            <div class="col-6"><strong>Avaliador:</strong><br>${s.nome}</div>
+            <div class="col-6"><strong>Data:</strong><br>${dataLancamento}</div>
+            <div class="col-6"><strong>Avaliado:</strong><br>${avaliado}</div>
+            <div class="col-6"><strong>Tipo:</strong><br><span class="badge-custom badge-${tipo.toLowerCase()}">${tipo}</span></div>
+            <div class="col-6"><strong>Critério:</strong><br>${criterio}</div>
+            <div class="col-6"><strong>Pontos:</strong><br><strong>${pontos}</strong></div>
+            <div class="col-12"><strong>Descrição:</strong><br>${descricao}</div>
+          </div>
+        `;
+
+        const modal = new bootstrap.Modal(
+          document.getElementById("enc_modalConfirmacao"),
+        );
+        modal.show();
+      });
+
+      // confirmar e salvar encarregado (✅ PADRONIZADO: avaliacoes + plano)
+      document
+        .getElementById("enc_btnConfirmarSalvar")
+        .addEventListener("click", async () => {
+          const s = getSessao();
+          const tipo =
+            document.querySelector('input[name="enc_tipoObs"]:checked')
+              ?.value || "";
+          const dataLancamento =
+            document.getElementById("enc_dataLancamento").value;
+          const descricao = document
+            .getElementById("enc_descricao")
+            .value.trim();
+
+          const avaliado = document.getElementById(
+            "enc_encarregadoAvaliado",
+          ).value;
+          const criterio = document.getElementById("enc_criterio").value;
+          const pontos = parseInt(
+            document.getElementById("enc_pontos").value || "0",
+            10,
+          );
+
+          const payload = {
+            createdAt: serverTimestamp(),
+
+            // padronizado
+            plano: "encarregado",
+            avaliadorId: s.userId,
+            avaliadorNome: s.nome,
+            avaliadorFuncao: s.funcao || "",
+            dataLancamento,
+            avaliado,
+
+            // detalhes encarregado
+            encarregadoAvaliado: avaliado, // mantém compatibilidade
+            tipoObservacao: tipo,
+            criterio,
+            pontos,
+            descricao,
+          };
+
+          try {
+            showSpinnerEnc();
+            await addDoc(collection(db, "avaliacoes"), payload);
+            hideSpinnerEnc();
+
+            bootstrap.Modal.getInstance(
+              document.getElementById("enc_modalConfirmacao"),
+            ).hide();
+            showToastEnc("Registro salvo com sucesso!", "success");
+            setTimeout(() => location.reload(), 1200);
+          } catch (err) {
+            hideSpinnerEnc();
+            showToastEnc(`Erro ao salvar: ${err.message}`, "error");
+          }
+        });
+
+      // ===== RESTAURAR SESSÃO =====
+      const sessaoInicial = getSessao();
+      applyUserInfoBox(sessaoInicial);
+      if (sessaoInicial?.userId) {
+        btnSairGlobal.classList.remove("hidden");
+      }
+
+      showPage("home");
+    </script>
+  </body>
+</html>
